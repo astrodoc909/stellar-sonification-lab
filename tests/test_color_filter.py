@@ -7,12 +7,12 @@ class TestColorFilter(unittest.TestCase):
     def test_all(self):
         self.assertEqual(len(filter_by_color(self.stars, 'bv')), 7)
     def test_blue(self):
-        self.assertEqual(len(filter_by_color(self.stars, 'bv', 'Blu (B−V < 0,0)')), 1)
+        self.assertEqual(len(filter_by_color(self.stars, 'bv', 'Blue (B−V < 0.0)')), 1)
     def test_red(self):
-        self.assertEqual(len(filter_by_color(self.stars, 'bv', 'Rosso (B−V ≥ 1,4)')), 1)
+        self.assertEqual(len(filter_by_color(self.stars, 'bv', 'Red (B−V ≥ 1.4)')), 1)
     def test_custom(self):
-        self.assertEqual(len(filter_by_color(self.stars, 'bv', 'Intervallo personalizzato', 0.2, 0.7)), 3)
+        self.assertEqual(len(filter_by_color(self.stars, 'bv', 'Custom range', 0.2, 0.7)), 3)
     def test_missing_bv(self):
-        with self.assertRaises(ValueError): filter_by_color(self.stars, None, 'Rosso (B−V ≥ 1,4)')
+        with self.assertRaises(ValueError): filter_by_color(self.stars, None, 'Red (B−V ≥ 1.4)')
     def test_invalid_range(self):
-        with self.assertRaises(ValueError): filter_by_color(self.stars, 'bv', 'Intervallo personalizzato', 2, 1)
+        with self.assertRaises(ValueError): filter_by_color(self.stars, 'bv', 'Custom range', 2, 1)

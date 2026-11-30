@@ -1,85 +1,126 @@
-# Stellar Sonification Lab 0.6.2
+# Stellar Sonification Lab — 1.7.9
 
-Applicazione desktop Python (Tkinter + Matplotlib), compatibile con Python 3.11.
+A Python desktop application for exploring astronomical data through visualization and sound. Developed for the Software and Computing course at the University of Bologna.
 
-## Avvio
+The project connects astronomy, music and science education. Users can explore stellar catalogues and change the mathematical relations between astronomical properties and musical parameters.
+
+## Main features
+
+- Basic and Advanced operating modes.
+- CSV, TSV and optional FITS, VOTable, ECSV and named-column ASCII import.
+- Astronomical filters for right ascension, declination, magnitude and colour index.
+- Interactive 2D stellar map and rotatable celestial sphere with orthographic projection.
+- Configurable time, pitch and velocity mappings.
+- Nebula Ambient sound synthesis with waveform and WAV caching.
+- Playback, seeking, loop region and audiovisual synchronization.
+- WAV, MIDI and filtered CSV export.
+- Project storage in JSON-based `.sslproj` files.
+
+## Installation and launch
+
+Python 3.10 or later is required, with Tkinter available. From the project directory, install the dependencies and launch the application:
 
 ```bash
-python3 -m pip install --only-binary=:all: "matplotlib==3.7.5"
+python3 -m pip install .
 python3 app.py
 ```
 
-## Funzioni
+For additional astronomical catalogue formats, install the optional Astropy dependency:
 
-- Importazione cataloghi CSV e associazione delle colonne RA, Dec, magnitudine e B−V.
-- Filtri numerici, selezione interattiva e esportazione CSV.
-- RA crescente **predefinita** (0° a sinistra, 360° a destra) o decrescente.
-- Colori astronomici approssimativi da B−V, uniformi con selettore, scala blu–rosso e grigi.
-- Sfondo bianco/nero, dimensione stellare proporzionale alla luminosità o uniforme.
-- Esportazione MIDI senza dipendenze aggiuntive: RA→istante della nota, B−V→altezza, magnitudine→intensità.
+```bash
+python3 -m pip install '.[astronomy]'
+```
 
-Per aggiornare la mappa dopo aver cambiato le opzioni, premere **Applica filtri e disegna**.
-Il file MIDI non contiene suono registrato: aprirlo in una DAW o lettore MIDI.
-La durata di ciascuna nota è limitata a 0,25 secondi; le note possono sovrapporsi per RA identiche.
+On macOS, you can also double-click `Launch Stellar Lab.command` after installing the dependencies. If macOS blocks the launcher, use Control-click → Open. Audio playback currently uses the macOS `afplay` command.
 
-## Test
+## Quick start
+
+1. Open File → Load Astronomical Catalog and select `data/example_catalog.csv` or another supported catalogue.
+2. Select the appropriate columns for RA, Dec, magnitude and optional B−V. Coordinates without unit information are assumed to be in degrees. Recognised angular units in Astropy tables are converted into degrees.
+3. Use Basic mode for the main controls or Advanced mode for additional filters, visualization options and mappings.
+4. Confirm numerical parameters with Return or by leaving the input field. Selection menus apply changes automatically. Use Reset to defaults to restore settings without unloading the catalogue.
+5. Press Play to listen. Use the timeline, Play/Pause, Restart and loop controls to explore the sonification.
+6. Export WAV or MIDI for the complete sonification or the selected loop region. Save a project to retain the catalogue and project settings.
+
+## Sonification
+
+The default mappings are:
+
+| Astronomical parameter | Musical parameter |
+| --- | --- |
+| Right ascension | Note onset |
+| B−V colour index | MIDI pitch |
+| Apparent magnitude | MIDI velocity |
+
+Advanced mode provides alternative mappings, fixed pitch or velocity and evenly spaced events. Missing B−V values produce MIDI note 60 (C4) under the default pitch mapping.
+
+The audio engine uses NumPy and a single synthesized timbre, Nebula Ambient. WAV export uses mono 22,050 Hz, 16-bit PCM audio. MIDI export uses a standard format 0 file with 480 ticks per quarter note and a default tempo of 120 BPM. MIDI files can be opened in external music production software.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `app.py` | Graphical interface and application coordination |
+| `stellar_lab/` | Catalogue processing, visualization, mappings, audio, timeline and project modules |
+| `tests/` | Automated unit and regression tests |
+| `data/` | Example catalogue |
+| `docs/` | Technical report and coverage results |
+| `benchmarks/` | Performance measurement script and results |
+| `pyproject.toml` | Package metadata and dependencies |
+
+## Tests and code coverage
+
+Run the automated tests from the project directory:
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-## Limiti
+Version 1.7.9 contains 80 tests in 17 test files. All 80 tests passed on the development iMac with Python 3.11.1 in 0.864 seconds. A NumPy binary compatibility warning appeared during catalogue-format tests and requires further investigation.
 
-La colorazione B−V è indicativa e non calibrata. I cataloghi devono essere CSV con RA/Dec in gradi e magnitudine numerica. La sonificazione MIDI è un primo prototipo, non include ancora anteprima audio o mappature configurabili.
+To measure statement coverage:
 
-## Nuovo nella versione 0.5: filtro cromatico
+```bash
+python3 -m pip install coverage
+python3 -m coverage run --source=stellar_lab,app -m unittest discover -s tests
+python3 -m coverage report -m
+```
 
-Nel pannello **FILTRO PER COLORE STELLARE** scegli una categoria indicativa (blu, azzurro-bianco, bianco-giallastro, giallo, arancione, rosso) oppure **Intervallo personalizzato**, inserendo B−V minimo e massimo. La colonna B−V deve essere selezionata. Il filtro si combina con RA, Dec e magnitudine; agisce sulla mappa, sull'esportazione CSV e sul MIDI. Le categorie sono convenzioni orientative, non classificazioni spettrali rigorose. Le stelle senza B−V valido sono escluse dai filtri cromatici, ma incluse in «Tutti i colori».
+The measured coverage was approximately 90.3% for the `stellar_lab` package, 13% for `app.py` and 33% for the complete measured codebase. Many graphical interactions were tested manually. See [coverage results](docs/coverage_results.txt).
 
+## Performance benchmark
 
-## Versione 0.6: player audio sincronizzato (macOS)
-- Seleziona Campanelli o Pad atmosferico, durata 1–600 secondi, premi Play.
-- Pausa conserva la posizione; Play riprende da quella posizione; Stop azzera.
-- Una linea RA segue il tempo e un anello evidenzia l'ultima stella suonata.
-- Generazione audio WAV mono PCM con la sola libreria standard Python; ascolto tramite `afplay` integrato in macOS.
-- Non richiede soundfont o librerie audio esterne. Per una riproduzione accurata su altri sistemi operativi occorre adattare il backend.
-- L'indicatore visivo usa il tempo monotono del computer e può differire leggermente dall'uscita audio per la latenza del dispositivo.
-- La barra è un indicatore di avanzamento; per spostare il punto di ascolto usare Pausa, trascinare e Play.
-- Il timbro è una sintesi originale semplice, non un campionamento di strumenti reali.
+The benchmark uses a real stellar CSV catalogue, shuffled with a fixed random seed. It measures catalogue import and preparation, filtering, mapping, WAV generation and MIDI export. Each measurement is repeated five times and the median is reported. The sonification duration is 60 seconds.
 
+Run from the project directory with a suitable CSV containing RA, Dec, Vmag and B−V columns:
 
-## 0.6.1
-Generazione audio su thread separato, indicatore di preparazione, avvio afplay corretto e ripresa da pausa tramite WAV ritagliato.
+```bash
+python3 benchmarks/benchmark_stellar.py /path/to/catalogue.csv
+```
 
-## 0.6.2 — Campane di vetro
-- Nuovo timbro «Campane di vetro»: quattro parziali inarmoniche con decadimenti distinti e attacco rapido, coda fino a 1,8 s.
-- Rimane selezionabile «Pad atmosferico».
-- Le code delle note possono sovrapporsi; la mappatura B−V → altezza non cambia.
-- Il vecchio nome «Campanelli» resta accettato dall’API per compatibilità.
-- Testare l’ascolto sul Mac: i test automatici non verificano la resa acustica.
+The script writes `benchmark_results.csv` in the current directory. The recorded results are available in [benchmark results](benchmarks/benchmark_results.csv).
 
+| Stars | Import (ms) | Filter (ms) | Mapping (ms) | WAV (ms) | MIDI (ms) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 199 | 1.406 | 0.095 | 0.647 | 327.910 | 1.603 |
+| 1,000 | 5.419 | 0.475 | 3.377 | 356.848 | 6.641 |
+| 5,000 | 28.408 | 2.362 | 17.708 | 563.301 | 41.272 |
+| 9,096 | 49.463 | 4.251 | 35.002 | 793.960 | 76.183 |
 
-## Versione 0.6.3 — correzione Stop
-Il pulsante Stop interrompe immediatamente la riproduzione senza attendere il processo audio sulla UI. I timer grafici pendenti vengono annullati, mentre la terminazione di afplay è gestita in background.
+These results describe the measured computational operations on the development iMac. Graphical responsiveness and memory usage require separate measurements. Results depend on the catalogue and hardware.
 
-### Versione 0.6.4
-Sintesi WAV vettorizzata con NumPy (già richiesto da Matplotlib), per ridurre l'attesa al primo Play. Stop conserva in cache la traccia audio: il successivo Play con stessi parametri riutilizza il WAV. Il cambio di catalogo o filtri invalida la cache.
+## Limitations
 
-## Versione 0.7 — Mappature configurabili
-Tre selettori indipendenti: B−V / magnitudine / Do4 per altezza; magnitudine / B−V / fisso per intensità; RA crescente / RA decrescente / equidistante per tempo. Le stesse impostazioni si applicano a WAV e MIDI. Il cambio delle mappature invalida la cache audio. I valori mancanti di B−V usano il valore di fallback predefinito.
+The stellar colour palette is illustrative. Catalogue coordinate frames, photometric bands and units require further validation. The celestial sphere represents stellar directions on a unit sphere; Earth has an illustrative size and fixed J2000 orientation. Sphere viewing mode and orientation are not saved in projects. Headerless fixed-width catalogues, sexagesimal coordinates and FITS images are not automatically supported. Audio playback depends on macOS, and visual synchronization is approximate. Further automated GUI tests and compatibility testing are planned.
 
+## Documentation
 
-## Novità 0.8
-- Modalità Semplice (predefinita): carica CSV, seleziona timbro e riproduci; mappature predefinite.
-- Modalità Avanzata: tutte le impostazioni precedenti rimangono accessibili.
-- Zoom +/−, rotella mouse, trascinamento mappa quando ingrandita, ripristino vista.
-- Dimensione grafica stelle regolabile nella modalità avanzata (non modifica i dati né il suono).
-- Font Avenir Next se installato, altrimenti Avenir/Helvetica Neue/Helvetica.
-- Player ottimizzato e cache della 0.7 mantenuti.
+- [Technical report (Markdown)](docs/technical-report.md)
+- [Technical report (PDF)](docs/technical-report.pdf)
+- [Version history](CHANGELOG.md)
 
+The technical report describes the scientific background, mathematical mappings, software architecture, tests, educational goals, limitations and use of artificial intelligence during development.
 
-## Novità 0.8.1
-- Pulsante Esporta MIDI anche nella modalità Semplice (in Avanzata resta nella sezione MIDI).
-- Testi e controlli del pannello sinistro leggermente ingranditi.
-- Tipografia della griglia distinta dall'interfaccia: DejaVu Sans Mono per coordinate ed etichette degli assi, DejaVu Sans per il titolo.
-- Motore audio invariato rispetto alla 0.8.
+## Credits
+
+Earth texture: NASA Earth Observatory, [Blue Marble Next Generation](https://visibleearth.nasa.gov/collection/1484/blue-marble), distributed with Basemap data.

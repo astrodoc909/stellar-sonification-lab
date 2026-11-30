@@ -13,9 +13,13 @@ class VisualizationTests(unittest.TestCase):
     def test_color_classes(self):
         self.assertNotEqual(star_color(-0.2), star_color(1.6))
         self.assertEqual(star_color(None), '#c4cbd4')
+    def test_optional_name(self):
+        self.assertEqual(star_label({'name': '  ', '_catalog_row': 2}), 'Star 002')
+        self.assertEqual(star_label({'_catalog_row': 3}), 'Star 003')
+        self.assertEqual(star_label({'name': 'Vega', '_catalog_row': 1}), 'Vega')
     def test_name(self):
         self.assertEqual(star_label({'name': 'Vega'}), 'Vega')
-        self.assertEqual(star_label({}), 'Stella senza nome')
+        self.assertEqual(star_label({}), 'Unnamed star')
 
 if __name__ == '__main__':
     unittest.main()

@@ -5,12 +5,11 @@ velocity. Missing B-V produces middle C. MIDI is event data, not an audio file.
 """
 import math
 import struct
-from .visualization import bv_value
 
 
 def _vlq(value):
     if value < 0:
-        raise ValueError('Delta MIDI negativo')
+        raise ValueError('Negative MIDI delta')
     parts = [value & 127]
     value >>= 7
     while value:
@@ -29,9 +28,9 @@ def velocity_for_mag(mag):
     return max(20, min(120, round(110 - 9 * mag)))
 
 
-def midi_bytes(stars, duration, bv_column=None, pitch_mode=None, velocity_mode=None, time_mode=None):
+def midi_bytes(stars, duration, bv_column=None, pitch_mode=None, velocity_mode=None, time_mode=None, region=None):
     if not stars or not math.isfinite(duration) or duration <= 0:
-        raise ValueError('Servono stelle e una durata positiva.')
+        raise ValueError('Stars and a positive duration are required.')
     # 480 ticks per quarter, 120 BPM = 960 ticks/second.
     ppq = 480
     total = round(duration * 960)
@@ -44,19 +43,37 @@ def midi_bytes(stars, duration, bv_column=None, pitch_mode=None, velocity_mode=N
         length = max(1, min(240, next_start - start if next_start > start else 1))
         events.append((start, 2, bytes([0x90, pitch, vel])))
         events.append((start + length, 1, bytes([0x80, pitch, 0])))
+    if region is not None:
+        lo,hi = (round(t*960) for t in region)
+        clipped = [events[0]]
+        for on,off in zip(events[1::2],events[2::2]):
+            if on[0] < hi and off[0] > lo:
+                clipped.extend([(max(on[0],lo)-lo,on[1],on[2]),(min(off[0],hi)-lo,off[1],off[2])])
+        events = clipped
     events.sort(key=lambda e: (e[0], e[1]))
     track = bytearray()
     previous = 0
     for tick, _, event in events:
         track += _vlq(tick - previous) + event
         previous = tick
-    track += b'\x00\xff\x2f\x00'
+    track += _vlq(max(0, round((region[1]-region[0])*960)-previous) if region else 0) + b'\xff\x2f\x00'
     header = b'MThd' + struct.pack('>IHHH', 6, 0, 1, ppq)
     return header + b'MTrk' + struct.pack('>I', len(track)) + track
 
 
-def write_midi(path, stars, duration, bv_column=None, pitch_mode=None, velocity_mode=None, time_mode=None):
-    data = midi_bytes(stars, duration, bv_column, pitch_mode, velocity_mode, time_mode)
+def write_midi(path, stars, duration, bv_column=None, pitch_mode=None, velocity_mode=None, time_mode=None, region=None):
+    data = midi_bytes(stars, duration, bv_column, pitch_mode, velocity_mode, time_mode, region)
     with open(path, 'wb') as stream:
         stream.write(data)
-    return len(stars)
+    if region is None:
+        return len(stars)
+    from .mapping import mapped_events, PITCH_OPTIONS, VELOCITY_OPTIONS, TIME_OPTIONS
+    mapped = mapped_events(stars, duration, bv_column, pitch_mode or PITCH_OPTIONS[0], velocity_mode or VELOCITY_OPTIONS[0], time_mode or TIME_OPTIONS[0])
+    lo, hi = (round(t*960) for t in region)
+    count = 0
+    for i, (onset, *_rest) in enumerate(mapped):
+        start = round(onset*960)
+        next_start = round(mapped[i+1][0]*960) if i+1<len(mapped) else round(duration*960)
+        length = max(1,min(240,next_start-start))
+        count += start < hi and start+length > lo
+    return count

@@ -35,19 +35,22 @@ def star_color(bv):
 
 def star_label(star):
     for key in ('name', 'Name', 'NAME', 'source_id', 'designation', 'id'):
-        if star.get(key):
-            return str(star[key])
-    return 'Stella senza nome'
+        value = star.get(key)
+        if value is not None and str(value).strip():
+            return str(value).strip()
+    if '_catalog_row' in star:
+        return f"Star {star['_catalog_row']:03d}"
+    return 'Unnamed star'
 
 
 def display_colors(stars, bv_column, mode, uniform='#66aaff'):
     """Choose palette independently from astronomical catalog filtering."""
-    if mode == 'Colore uniforme':
+    if mode == 'Uniform color':
         return [uniform] * len(stars)
-    if mode == 'Scala grigi':
+    if mode == 'Grayscale':
         return ['#{0:02x}{0:02x}{0:02x}'.format(round(65 + 190 * i / max(1, len(stars)-1)))
                 for i, _ in enumerate(stars)]
-    if mode == 'Scala blu–rosso':
+    if mode == 'Blue–red scale':
         result = []
         for star in stars:
             bv = bv_value(star, bv_column)
@@ -58,3 +61,29 @@ def display_colors(stars, bv_column, mode, uniform='#66aaff'):
                 result.append('#{:02x}{:02x}{:02x}'.format(round(40 + 215*t), 70, round(255 - 215*t)))
         return result
     return [star_color(bv_value(star, bv_column)) for star in stars]
+
+AXES = {
+    'Right Ascension (RA)': ('ra', 'Right ascension (°)'),
+    'Declination (Dec)': ('dec', 'Declination (°)'),
+    'Visual Magnitude (Vmag)': ('mag', 'Visual magnitude'),
+    'Color Index (B−V)': ('bv', 'B−V color index'),
+}
+
+
+def axis_value(star, axis, bv_column):
+    key = AXES[axis][0]
+    return bv_value(star, bv_column) if key == 'bv' else star[key]
+
+
+def axis_bounds(stars, axis, bv_column):
+    key = AXES[axis][0]
+    if key == 'ra':
+        return 0., 360.
+    if key == 'dec':
+        return -90., 90.
+    values = [v for star in stars if (v := axis_value(star, axis, bv_column)) is not None]
+    if not values:
+        return (0., 6.) if key == 'mag' else (-.4, 2.)
+    low, high = min(values), max(values)
+    margin = max(.1, (high - low) * .05)
+    return low - margin, high + margin

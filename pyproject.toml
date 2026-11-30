@@ -4,10 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stellar-sonification-lab"
-version = "0.2.0"
+version = "1.7.9"
 requires-python = ">=3.10"
-dependencies = ["matplotlib>=3.7,<3.8"]
+dependencies = ["matplotlib>=3.7,<3.8", "numpy>=1.21,<2"]
+
+[project.optional-dependencies]
+astronomy = ["astropy>=5.3,<6"]
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["stellar_lab*"]
+
+[tool.setuptools.package-data]
+stellar_lab = ["earth.jpg"]

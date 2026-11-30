@@ -3,15 +3,15 @@ import math
 from .visualization import bv_value
 from .sonification import note_for_bv, velocity_for_mag
 
-PITCH_OPTIONS = ('B−V → altezza', 'Magnitudine → altezza', 'Nota fissa (Do4)')
-VELOCITY_OPTIONS = ('Magnitudine → intensità', 'B−V → intensità', 'Intensità fissa')
-TIME_OPTIONS = ('RA crescente → tempo', 'RA decrescente → tempo', 'Stelle equidistanti → tempo')
+PITCH_OPTIONS = ('B−V → pitch', 'Magnitude → pitch', 'Fixed note (C4)')
+VELOCITY_OPTIONS = ('Magnitude → velocity', 'B−V → velocity', 'Fixed velocity')
+TIME_OPTIONS = ('Ascending RA → time', 'Descending RA → time', 'Evenly spaced stars → time')
 
 def mapped_events(stars, duration, bv_column=None, pitch_mode=PITCH_OPTIONS[0], velocity_mode=VELOCITY_OPTIONS[0], time_mode=TIME_OPTIONS[0]):
     if not stars or not math.isfinite(duration) or duration <= 0:
-        raise ValueError('Servono stelle e una durata positiva.')
+        raise ValueError('Stars and a positive duration are required.')
     if pitch_mode not in PITCH_OPTIONS or velocity_mode not in VELOCITY_OPTIONS or time_mode not in TIME_OPTIONS:
-        raise ValueError('Mappatura sonora non riconosciuta.')
+        raise ValueError('Unknown sonification mapping.')
     descending = time_mode == TIME_OPTIONS[1]
     ordered = sorted(stars, key=lambda s: s['ra'], reverse=descending)
     events = []

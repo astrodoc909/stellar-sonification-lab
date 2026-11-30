@@ -16,9 +16,9 @@ class SonificationTests(unittest.TestCase):
     def test_vlq(self):
         self.assertEqual(_vlq(128), b'\x81\x00')
     def test_uniform_palette(self):
-        self.assertEqual(display_colors([{}, {}], None, 'Colore uniforme', '#ff0000'), ['#ff0000'] * 2)
+        self.assertEqual(display_colors([{}, {}], None, 'Uniform color', '#ff0000'), ['#ff0000'] * 2)
     def test_bv_palette(self):
         stars = [{'bv': '-0.2'}, {'bv': '1.5'}]
-        self.assertNotEqual(*display_colors(stars, 'bv', 'Scala blu–rosso'))
+        self.assertNotEqual(*display_colors(stars, 'bv', 'Blue–red scale'))
 
 if __name__ == '__main__': unittest.main()
