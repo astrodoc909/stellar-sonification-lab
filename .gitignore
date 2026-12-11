@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+.coverage
+/coverage_results.txt
+
+build/
+dist/
+*.egg-info/

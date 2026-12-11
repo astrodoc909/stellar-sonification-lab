@@ -1,0 +1,26 @@
+...............s......s.............................................. [ 57%]
+...................................................              [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name                             Stmts   Miss  Cover
+----------------------------------------------------
+app.py                            1562    621    60%
+stellar_lab/__init__.py              0      0   100%
+stellar_lab/audio_transport.py      48     14    71%
+stellar_lab/catalog.py              87     26    70%
+stellar_lab/celestial.py            59      0   100%
+stellar_lab/color_filter.py         17      1    94%
+stellar_lab/mapping.py              31      1    97%
+stellar_lab/playback.py             50      2    96%
+stellar_lab/project.py              68      8    88%
+stellar_lab/sonification.py         70      2    97%
+stellar_lab/timeline.py             17      0   100%
+stellar_lab/ui_feedback.py          63     38    40%
+stellar_lab/visualization.py        62      3    95%
+----------------------------------------------------
+TOTAL                             2134    716    66%
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_catalog_formats.py:17: Optional Astropy dependency not installed
+SKIPPED [1] tests/test_catalog_validation.py:34: Optional Astropy dependency not installed
+118 passed, 2 skipped, 11 subtests passed in 1.91s

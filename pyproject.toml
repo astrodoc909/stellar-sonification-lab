@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stellar-sonification-lab"
+version = "1.8.46"
+description = "Interactive visualization and sonification of astronomical data"
+readme = "README.md"
+authors = [{name = "Giuseppe Bellomo"}]
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = ["matplotlib>=3.7,<3.11", "numpy>=1.21,<2"]
+
+[project.optional-dependencies]
+astronomy = ["astropy>=5.3,<6"]
+
+[project.urls]
+Repository = "https://github.com/astrodoc909/stellar-sonification-lab"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["stellar_lab*"]
+
+[tool.setuptools.package-data]
+stellar_lab = ["earth.jpg"]

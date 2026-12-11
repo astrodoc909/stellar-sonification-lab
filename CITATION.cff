@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: Stellar Sonification Lab
+version: 1.8.46
+type: software
+authors:
+  - family-names: Bellomo
+    given-names: Giuseppe
+license: MIT
+repository-code: https://github.com/astrodoc909/stellar-sonification-lab
