@@ -1,5 +1,7 @@
 # Stellar Sonification Lab — 1.8.46
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25086856.svg)](https://doi.org/10.5281/zenodo.25086856)
+
 A Python desktop application for exploring astronomical data through visualization and sound. An independent software project by Giuseppe Bellomo, originally developed in the context of the Software and Computing course at the University of Bologna.
 
 The project connects astronomy, music and science education. Users can explore stellar catalogues and change the mathematical relations between astronomical properties and musical parameters.
